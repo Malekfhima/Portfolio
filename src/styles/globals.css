@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pcb: #080d14;
+  --color-navy: #101b29;
+  --color-panel: #142131;
+  --color-cyan: #39d5ff;
+  --color-signal: #ff7438;
+  --color-ice: #eaf4fc;
+  --color-steel: #708397;
+  /* Lighter steel for small text: keeps WCAG AA contrast on the dark panels. */
+  --color-mist: #95a8bc;
+  --color-line: rgb(112 131 151 / 0.28);
+}
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html { background: var(--color-pcb); color-scheme: dark; }
+  body { @apply bg-pcb text-ice font-sans antialiased; overflow-x: clip; }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  ::selection { background: var(--color-cyan); color: var(--color-pcb); }
+  :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .label { @apply font-mono text-[0.68rem] uppercase tracking-[0.22em] text-cyan; }
+  .panel { @apply relative border border-line bg-panel/80 p-5 sm:p-6; }
+  .panel::before, .panel::after {
+    content: ""; position: absolute; width: 10px; height: 10px; pointer-events: none;
+  }
+  .panel::before { top: -1px; left: -1px; border-top: 1px solid var(--color-cyan); border-left: 1px solid var(--color-cyan); }
+  .panel::after { right: -1px; bottom: -1px; border-right: 1px solid var(--color-cyan); border-bottom: 1px solid var(--color-cyan); }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 border px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply border-cyan bg-cyan text-pcb hover:bg-ice hover:border-ice; }
+  .btn-ghost { @apply border-line bg-pcb/60 text-ice hover:border-cyan hover:text-cyan; }
+  .chip-tag { @apply border border-line px-2 py-0.5 font-mono text-[0.68rem] text-mist; }
+  .field { @apply w-full border border-line bg-pcb px-3 py-2.5 text-sm text-ice placeholder:text-steel focus:border-cyan; }
+  .grid-bg {
+    background-image: linear-gradient(rgb(57 213 255 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(57 213 255 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .status-dot { @apply inline-block size-1.5 rounded-full bg-signal; animation: blink 2.4s ease-in-out infinite; }
+  .dash-flow { stroke-dasharray: 5 9; animation: dash 1.4s linear infinite; }
+  .page-enter { animation: enter 0.45s ease-out both; }
+  [data-reveal="hidden"] { opacity: 0; transform: translateY(18px); }
+  [data-reveal="shown"] { opacity: 1; transform: none; transition: opacity 0.6s ease, transform 0.6s ease; }
+}
+
+@keyframes blink { 50% { opacity: 0.3; } }
+@keyframes dash { to { stroke-dashoffset: -28; } }
+@keyframes enter { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Arabic: its own typeface, and no letter spacing, which would break the joined letters. */
+html:lang(ar) {
+  --font-space-grotesk: var(--font-arabic);
+  --font-inter: var(--font-arabic);
+  --font-jetbrains: "JetBrains Mono", var(--font-arabic);
+}
+html:lang(ar) * { letter-spacing: normal !important; }
+html:lang(ar) h1 { line-height: 1.35; }

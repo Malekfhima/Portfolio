@@ -1,0 +1,21 @@
+# For a server that already uses Tailscale for something else: the portfolio joins the
+# tailnet as its own machine, "malekfhima", so the host's name and Funnel stay untouched.
+name: portfolio
+services:
+  portfolio:
+    image: circuit-os
+    env_file: portfolio.env
+    restart: unless-stopped
+  tailscale:
+    image: tailscale/tailscale:latest
+    hostname: malekfhima
+    environment:
+      TS_HOSTNAME: malekfhima
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./ts:/config:ro
+    restart: unless-stopped
+volumes:
+  tailscale-state:
